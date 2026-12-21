@@ -24,28 +24,17 @@ public class AuthController {
         this.userRepository = userRepository;
     }
 
-   @PostMapping("/register")
-public User register(@RequestBody User user) {
+    @PostMapping("/register")
+    public User register(@RequestBody User user) {
+        return authService.register(user);
+    }
 
-    System.out.println("========== REGISTER ==========");
-    System.out.println("Full Name : " + user.getFullName());
-    System.out.println("Username  : " + user.getUsername());
-    System.out.println("Email     : " + user.getEmail());
-    System.out.println("Phone     : " + user.getPhone());
-    System.out.println("Department: " + user.getDepartment());
-    System.out.println("Designation: " + user.getDesignation());
-    System.out.println("Team      : " + user.getTeam());
-
-    return authService.register(user);
-}
     @PostMapping("/login")
-public LoginResponse login(@RequestBody LoginRequest request) {
-    return authService.login(
-            request.getUsername(),
-            request.getPassword()
-    );
-}
+    public LoginResponse login(@RequestBody LoginRequest request) {
+        return authService.login(request.getUsername(), request.getPassword());
+    }
 
+    // The password is never sent back (see @JsonProperty in User.java)
     @GetMapping("/users")
     public List<User> getUsers() {
         return userRepository.findAll();
@@ -56,6 +45,7 @@ public LoginResponse login(@RequestBody LoginRequest request) {
         return userRepository.findByRole(Role.MANAGER);
     }
 
+    // Used by the manager to pick who to assign a task to
     @GetMapping("/employees")
     public List<User> getEmployees() {
         return userRepository.findByRole(Role.EMPLOYEE);

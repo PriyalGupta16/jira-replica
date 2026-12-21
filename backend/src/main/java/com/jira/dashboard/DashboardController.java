@@ -1,6 +1,8 @@
 package com.jira.dashboard;
 
 import com.jira.model.DashboardResponse;
+import com.jira.service.TaskRules;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,7 +17,7 @@ public class DashboardController {
     }
 
     @GetMapping
-    public DashboardResponse getDashboard() {
-        return dashboardService.getDashboard();
+    public DashboardResponse getDashboard(Authentication auth) {
+        return dashboardService.getDashboard(auth.getName(), TaskRules.isManager(auth));
     }
 }

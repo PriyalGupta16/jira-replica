@@ -9,7 +9,7 @@ import {
   FiLogOut,
 } from "react-icons/fi";
 
-import { getFullName, logout } from "../services/auth";
+import { getFullName, logout, isManager } from "../services/auth";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -21,9 +21,9 @@ export default function Navbar() {
   const titles = {
     "/dashboard": "Dashboard",
     "/projects": "Projects",
-    "/tasks": "My Tasks",
+    "/tasks": isManager() ? "All Tasks" : "My Tasks",
     "/users": "Team",
-    "/analytics": "Reports",
+    "/analytics": isManager() ? "Team Progress" : "My Progress",
     "/settings": "Settings",
     "/profile": "Profile",
   };

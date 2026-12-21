@@ -2,7 +2,9 @@ package com.jira.service;
 
 import com.jira.model.Project;
 import com.jira.repo.ProjectRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -23,14 +25,14 @@ public class ProjectService {
         return projectRepository.findAll();
     }
 
+    // Only name and description can change. The manager stays the same.
     public Project updateProject(Long id, Project updatedProject) {
 
         Project project = projectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Project not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 
         project.setName(updatedProject.getName());
         project.setDescription(updatedProject.getDescription());
-        project.setManager(updatedProject.getManager());
 
         return projectRepository.save(project);
     }

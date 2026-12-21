@@ -21,13 +21,13 @@ public class Task {
 
     private String assignee;
 
-    // NEW
+    
     private String projectName;
 
-    // NEW
+    
     private String dueDate;
 
-    // NEW
+    
     @Column(length = 2000)
     private String workReport;
 

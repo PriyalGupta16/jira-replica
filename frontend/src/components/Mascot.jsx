@@ -1,6 +1,6 @@
 import Lottie from "lottie-react";
 import { useRef, useState } from "react";
-import dogAnimation from "../assets/flirting-dog.json";
+import dogAnimation from "../assets/login-animation2.json";
 
 export default function Mascot() {
   const lottieRef = useRef();

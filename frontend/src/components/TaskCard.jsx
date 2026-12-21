@@ -1,29 +1,32 @@
-// src/components/TaskCard.jsx
+import { isOverdue } from "../services/taskUtils";
 
-function TaskCard({
-  task,
-  provided,
-  setSelected,
-  setEditTitle,
-  setEditDesc,
-  setEditPriority,
-  setEditStory,
-}) {
+function TaskCard({ task, provided, onSelect, showAssignee }) {
+
+  const overdue = isOverdue(task);
+
   return (
     <div
       className="card"
       ref={provided.innerRef}
       {...provided.draggableProps}
       {...provided.dragHandleProps}
-      onClick={() => {
-        setSelected(task);
-        setEditTitle(task.title);
-        setEditDesc(task.description);
-        setEditPriority(task.priority);
-        setEditStory(task.storyPoints);
-      }}
+      onClick={() => onSelect(task)}
     >
       <h5>{task.title}</h5>
+
+      {task.projectName && (
+        <div className="sf-card-meta">📁 {task.projectName}</div>
+      )}
+
+      {showAssignee && (
+        <div className="sf-card-meta">👤 {task.assignee || "Unassigned"}</div>
+      )}
+
+      {task.dueDate && (
+        <div className={`sf-card-meta ${overdue ? "sf-overdue" : ""}`}>
+          📅 {task.dueDate}{overdue ? " (overdue)" : ""}
+        </div>
+      )}
 
       <div className="card-footer">
 

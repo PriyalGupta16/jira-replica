@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   FiMenu,
   FiHome,
@@ -10,8 +10,17 @@ import {
   FiSettings,
   FiLogOut,
 } from "react-icons/fi";
+import { logout, isManager } from "../services/auth";
 
 export default function Sidebar({ sidebar, setSidebar }) {
+  const navigate = useNavigate();
+  const manager = isManager();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
   return (
     <aside className={`sidebar ${sidebar ? "" : "collapsed"}`}>
 
@@ -37,7 +46,7 @@ export default function Sidebar({ sidebar, setSidebar }) {
 
         <NavLink to="/tasks" className="menu-item">
           <FiCheckSquare />
-          My Tasks
+          {manager ? "All Tasks" : "My Tasks"}
         </NavLink>
 
         <NavLink to="/projects" className="menu-item">
@@ -45,14 +54,17 @@ export default function Sidebar({ sidebar, setSidebar }) {
           Projects
         </NavLink>
 
-        <NavLink to="/users" className="menu-item">
-          <FiUsers />
-          Team
-        </NavLink>
+        {/* Only managers can open the Team page and assign tasks */}
+        {manager && (
+          <NavLink to="/users" className="menu-item">
+            <FiUsers />
+            Team
+          </NavLink>
+        )}
 
         <NavLink to="/analytics" className="menu-item">
           <FiBarChart2 />
-          Reports
+          {manager ? "Team Progress" : "My Progress"}
         </NavLink>
 
       </div>
@@ -64,10 +76,14 @@ export default function Sidebar({ sidebar, setSidebar }) {
           Settings
         </NavLink>
 
-        <NavLink to="/" className="menu-item">
+        <button
+          className="menu-item"
+          style={{ background: "none", border: "none", width: "100%", textAlign: "left" }}
+          onClick={handleLogout}
+        >
           <FiLogOut />
           Logout
-        </NavLink>
+        </button>
 
       </div>
 

@@ -1,13 +1,50 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Mascot from "../components/Mascot";
+import api from "../services/api";
 import {
   getFullName,
   getDesignation,
   getDepartment,
   getTeam,
+  isManager,
 } from "../services/auth";
 
 export default function Dashboard() {
+
+  const manager = isManager();
+
+  const [stats, setStats] = useState({
+    totalProjects: 0,
+    totalTasks: 0,
+    completedTasks: 0,
+    pendingTasks: 0,
+    inProgressTasks: 0,
+    overdueTasks: 0,
+  });
+  const [tasks, setTasks] = useState([]);
+
+  // Real numbers from the backend (manager: all tasks, employee: own tasks)
+  useEffect(() => {
+    api.get("/dashboard").then((res) => setStats(res.data)).catch(console.log);
+    api.get("/tasks").then((res) => setTasks(res.data)).catch(console.log);
+  }, []);
+
+  const percentDone =
+    stats.totalTasks === 0
+      ? 0
+      : Math.round((stats.completedTasks * 100) / stats.totalTasks);
+
+  const todoCount = stats.pendingTasks - stats.inProgressTasks;
+
+  // Next 5 deadlines of tasks that are not finished
+  const upcoming = tasks
+    .filter((t) => t.dueDate && t.status !== "DONE")
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, 5);
+
+  const bar = (value) =>
+    stats.totalTasks === 0 ? 0 : Math.round((value * 100) / stats.totalTasks);
+
   return (
     <div className="dashboard">
 
@@ -21,30 +58,23 @@ export default function Dashboard() {
             👋 Welcome Back
           </div>
 
-          <h1>
-            {getFullName() || "User"}
-          </h1>
+          <h1>{getFullName() || "User"}</h1>
 
           <p>
-            {getDesignation()
-              ? getDesignation().replaceAll("_", " ")
-              : "Employee"}
-
-            {getDepartment()
-              ? ` • ${getDepartment()}`
-              : ""}
-
-            {getTeam()
-              ? ` • ${getTeam()}`
-              : ""}
+            {manager ? "Manager" : "Employee"}
+            {getDesignation() ? ` • ${getDesignation().replaceAll("_", " ")}` : ""}
+            {getDepartment() ? ` • ${getDepartment()}` : ""}
+            {getTeam() ? ` • ${getTeam()}` : ""}
           </p>
 
           <br />
 
           <p>
-            Finish today's work and keep your sprint moving.
-            You currently have <b>6 pending tasks</b> and
-            <b> 3 active projects.</b>
+            {manager
+              ? "Here is how your team is doing. "
+              : "Finish today's work and keep your sprint moving. "}
+            There are currently <b>{stats.pendingTasks} pending tasks</b> and{" "}
+            <b>{stats.totalProjects} projects.</b>
           </p>
 
         </div>
@@ -60,67 +90,27 @@ export default function Dashboard() {
       <section className="stats-grid">
 
         <div className="stat-card">
-
-          <div className="stat-label">
-            Total Tasks
-          </div>
-
-          <div className="stat-value">
-            24
-          </div>
-
-          <div className="stat-change">
-            ↑ 12%
-          </div>
-
+          <div className="stat-label">{manager ? "Total Tasks" : "My Tasks"}</div>
+          <div className="stat-value">{stats.totalTasks}</div>
+          <div className="stat-change">{stats.inProgressTasks} in progress</div>
         </div>
 
         <div className="stat-card">
-
-          <div className="stat-label">
-            Completed
-          </div>
-
-          <div className="stat-value">
-            18
-          </div>
-
-          <div className="stat-change">
-            ✔ On Track
-          </div>
-
+          <div className="stat-label">Completed</div>
+          <div className="stat-value">{stats.completedTasks}</div>
+          <div className="stat-change">✔ {percentDone}% done</div>
         </div>
 
         <div className="stat-card">
-
-          <div className="stat-label">
-            Pending
-          </div>
-
-          <div className="stat-value">
-            6
-          </div>
-
-          <div className="stat-change">
-            Sprint
-          </div>
-
+          <div className="stat-label">Pending</div>
+          <div className="stat-value">{stats.pendingTasks}</div>
+          <div className="stat-change">{stats.overdueTasks} overdue</div>
         </div>
 
         <div className="stat-card">
-
-          <div className="stat-label">
-            Projects
-          </div>
-
-          <div className="stat-value">
-            3
-          </div>
-
-          <div className="stat-change">
-            Active
-          </div>
-
+          <div className="stat-label">Projects</div>
+          <div className="stat-value">{stats.totalProjects}</div>
+          <div className="stat-change">Active</div>
         </div>
 
       </section>
@@ -132,66 +122,30 @@ export default function Dashboard() {
         <div className="panel">
 
           <div className="panel-header">
-
-            <h3>Recent Activity</h3>
-
+            <h3>Task Status</h3>
           </div>
 
           <div className="panel-body">
 
-            <div className="activity">
-
-              <div className="activity-dot"></div>
-
-              <div>
-
-                <div className="activity-title">
-                  JWT Authentication completed
+            {[
+              ["To Do", todoCount],
+              ["In Progress", stats.inProgressTasks],
+              ["Done", stats.completedTasks],
+              ["Overdue", stats.overdueTasks],
+            ].map(([label, value]) => (
+              <div key={label} style={{ marginBottom: 20 }}>
+                <div className="sf-emp-stats" style={{ marginTop: 0, marginBottom: 6 }}>
+                  <span>{label}</span>
+                  <span>{value}</span>
                 </div>
-
-                <div className="activity-time">
-                  10 minutes ago
+                <div className="sf-bar">
+                  <div
+                    className={`sf-bar-fill ${label === "Overdue" ? "sf-bar-red" : ""}`}
+                    style={{ width: `${bar(value)}%` }}
+                  />
                 </div>
-
               </div>
-
-            </div>
-
-            <div className="activity">
-
-              <div className="activity-dot"></div>
-
-              <div>
-
-                <div className="activity-title">
-                  Sprint Planning Updated
-                </div>
-
-                <div className="activity-time">
-                  Today • 09:45 AM
-                </div>
-
-              </div>
-
-            </div>
-
-            <div className="activity">
-
-              <div className="activity-dot"></div>
-
-              <div>
-
-                <div className="activity-title">
-                  New Task Assigned
-                </div>
-
-                <div className="activity-time">
-                  Yesterday
-                </div>
-
-              </div>
-
-            </div>
+            ))}
 
           </div>
 
@@ -200,72 +154,31 @@ export default function Dashboard() {
         <div className="panel">
 
           <div className="panel-header">
-
-            <h3>Upcoming</h3>
-
+            <h3>Upcoming Deadlines</h3>
           </div>
 
           <div className="panel-body">
 
-            <div className="deadline">
+            {upcoming.length === 0 && (
+              <p className="sf-muted">No upcoming deadlines.</p>
+            )}
 
-              <div>
+            {upcoming.map((t) => (
+              <div className="deadline" key={t.id}>
 
-                <div className="deadline-title">
-                  Jira Replica
+                <div>
+                  <div className="deadline-title">{t.title}</div>
+                  <div className="deadline-date">
+                    {t.dueDate}{manager && t.assignee ? ` • ${t.assignee}` : ""}
+                  </div>
                 </div>
 
-                <div className="deadline-date">
-                  Tomorrow
-                </div>
+                <span className={`priority ${(t.priority || "MEDIUM").toLowerCase()}`}>
+                  {t.priority}
+                </span>
 
               </div>
-
-              <span className="priority high">
-                HIGH
-              </span>
-
-            </div>
-
-            <div className="deadline">
-
-              <div>
-
-                <div className="deadline-title">
-                  UI Review
-                </div>
-
-                <div className="deadline-date">
-                  Friday
-                </div>
-
-              </div>
-
-              <span className="priority medium">
-                MEDIUM
-              </span>
-
-            </div>
-
-            <div className="deadline">
-
-              <div>
-
-                <div className="deadline-title">
-                  Deployment
-                </div>
-
-                <div className="deadline-date">
-                  Monday
-                </div>
-
-              </div>
-
-              <span className="priority low">
-                LOW
-              </span>
-
-            </div>
+            ))}
 
           </div>
 

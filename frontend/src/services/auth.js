@@ -56,3 +56,9 @@ export const getProfilePhoto = () => {
   const user = getUser();
   return user?.profilePhoto || "";
 };
+
+// true for MANAGER and ADMIN
+export const isManager = () => {
+  const role = getRole();
+  return role === "MANAGER" || role === "ADMIN";
+};
