@@ -25,6 +25,7 @@ export default function Navbar() {
     "/users": "Team",
     "/analytics": isManager() ? "Team Progress" : "My Progress",
     "/settings": "Settings",
+    "/admin": "Admin Panel",
     "/profile": "Profile",
   };
 

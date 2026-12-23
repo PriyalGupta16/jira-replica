@@ -7,6 +7,7 @@ import Projects from "./pages/Projects";
 import Tasks from "./pages/Tasks";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
+import Admin from "./pages/Admin";
 import Analytics from "./components/Analytics";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -76,6 +77,18 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+            <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <ProtectedLayout>
+              <Admin />
+            </ProtectedLayout>
+          </ProtectedRoute>
+        }
+      />
+      
 
       <Route
         path="/settings"

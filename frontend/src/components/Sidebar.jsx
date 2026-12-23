@@ -9,12 +9,15 @@ import {
   FiBarChart2,
   FiSettings,
   FiLogOut,
+  FiShield,
+
 } from "react-icons/fi";
-import { logout, isManager } from "../services/auth";
+import { logout, isManager, isAdmin } from "../services/auth";
 
 export default function Sidebar({ sidebar, setSidebar }) {
   const navigate = useNavigate();
   const manager = isManager();
+    const admin = isAdmin();
 
   const handleLogout = () => {
     logout();
@@ -59,6 +62,14 @@ export default function Sidebar({ sidebar, setSidebar }) {
           <NavLink to="/users" className="menu-item">
             <FiUsers />
             Team
+          </NavLink>
+        )}
+
+        {/* Only the admin sees this link */}
+        {admin && (
+          <NavLink to="/admin" className="menu-item">
+            <FiShield />
+            Admin Panel
           </NavLink>
         )}
 

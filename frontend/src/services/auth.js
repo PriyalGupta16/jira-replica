@@ -62,3 +62,7 @@ export const isManager = () => {
   const role = getRole();
   return role === "MANAGER" || role === "ADMIN";
 };
+
+
+// true only for ADMIN
+export const isAdmin = () => getRole() === "ADMIN";
