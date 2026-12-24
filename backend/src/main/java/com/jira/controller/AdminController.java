@@ -2,17 +2,16 @@ package com.jira.controller;
 
 import com.jira.model.Role;
 import com.jira.model.Task;
+import com.jira.model.TeamSummary;
 import com.jira.model.User;
-import com.jira.repo.ProjectRepository;
 import com.jira.repo.TaskRepository;
 import com.jira.repo.UserRepository;
-import com.jira.service.TaskRules;
+import com.jira.service.AdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,20 +21,34 @@ import java.util.Map;
 @CrossOrigin("*")
 public class AdminController {
 
+    private final AdminService adminService;
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
-    private final ProjectRepository projectRepository;
 
-    public AdminController(UserRepository userRepository,
-                           TaskRepository taskRepository,
-                           ProjectRepository projectRepository) {
+    public AdminController(AdminService adminService,
+                           UserRepository userRepository,
+                           TaskRepository taskRepository) {
+        this.adminService = adminService;
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
-        this.projectRepository = projectRepository;
     }
 
-    // Body of the "change role" request: { "role": "MANAGER" }
+    // Bodies of the requests: { "role": "MANAGER" } and { "team": "Backend Team" }
     public record RoleRequest(Role role) {
+    }
+
+    public record TeamRequest(String team) {
+    }
+
+    // All teams with their members, roles and task progress
+    @GetMapping("/teams")
+    public List<TeamSummary> getTeams() {
+        return adminService.getTeams();
+    }
+
+    @GetMapping("/stats")
+    public Map<String, Object> getStats() {
+        return adminService.getStats();
     }
 
     // All users (the password is never sent, see User.java)
@@ -62,6 +75,18 @@ public class AdminController {
         return userRepository.save(user);
     }
 
+    // Move a person to another team (an empty team name means "no team")
+    @PutMapping("/users/{id}/team")
+    public User changeTeam(@PathVariable Long id, @RequestBody TeamRequest request) {
+
+        User user = findUser(id);
+
+        String team = request.team() == null ? "" : request.team().trim();
+        user.setTeam(team.isEmpty() ? null : team);
+
+        return userRepository.save(user);
+    }
+
     @DeleteMapping("/users/{id}")
     public void deleteUser(@PathVariable Long id, Authentication auth) {
 
@@ -79,25 +104,6 @@ public class AdminController {
         taskRepository.saveAll(tasks);
 
         userRepository.delete(user);
-    }
-
-    // Numbers for the admin overview cards
-    @GetMapping("/stats")
-    public Map<String, Object> getStats() {
-
-        List<User> users = userRepository.findAll();
-        List<Task> tasks = taskRepository.findAll();
-
-        Map<String, Object> stats = new LinkedHashMap<>();
-        stats.put("totalUsers", users.size());
-        stats.put("admins", users.stream().filter(u -> u.getRole() == Role.ADMIN).count());
-        stats.put("managers", users.stream().filter(u -> u.getRole() == Role.MANAGER).count());
-        stats.put("employees", users.stream().filter(u -> u.getRole() == Role.EMPLOYEE).count());
-        stats.put("projects", projectRepository.count());
-        stats.put("tasks", tasks.size());
-        stats.put("done", tasks.stream().filter(t -> "DONE".equals(t.getStatus())).count());
-        stats.put("overdue", tasks.stream().filter(TaskRules::isOverdue).count());
-        return stats;
     }
 
     private User findUser(Long id) {
